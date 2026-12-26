@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Révisions 4ème — Espace de Léa</title>
+  <meta name="description" content="Fiches de cours, flashcards, quiz interactifs et contrôles blancs corrigés pour réussir la 4ème (programme officiel Cycle 4)." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Révisions 4e" />
+  <meta name="theme-color" content="#4F46E5" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="./data.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --ink: #0F172A;
+      --muted: #475569;
+      --accent: #4F46E5;
+    }
+
+    html, body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .main-pad {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 768px) {
+      .main-pad {
+        padding-bottom: 3rem;
+      }
+    }
+
+    .card-flip {
+      perspective: 1200px;
+    }
+
+    .card-flip-inner {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      position: relative;
+    }
+
+    .card-flip.flipped .card-flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.35rem 0;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <button onclick="setView('home')" class="flex items-center gap-2.5 text-left group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+          4e
+        </div>
+        <div>
+          <div class="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 leading-none">
+            Révisions <span class="text-indigo-600">4ème</span>
+          </div>
+          <div class="text-[11px] font-medium text-slate-500 mt-0.5">Espace de Léa</div>
+        </div>
+      </button>
+
+      <!-- Desktop nav -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl" id="desktop-nav"></nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openShareModal()" title="Partager le bilan à Tina"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Bilan Tina</span>
+        </button>
+        <button onclick="openInstallModal()" title="Installer sur iPhone"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">iPhone</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app" class="flex-1 w-full max-w-5xl mx-auto px-4 pt-5 main-pad"></main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom">
+    <div class="grid grid-cols-5 max-w-lg mx-auto" id="mobile-nav"></div>
+  </nav>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <!-- Modal -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4">
+    <div id="modal-box" class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl p-6 max-h-[85vh] overflow-y-auto"></div>
+  </div>
+
+  <script>
+    (function () {
+      const DATA = window.APP_DATA;
+      const STORAGE_KEY = "rev4eme_state_v1";
+
+      const COLOR_MAP = {
+        indigo:  { bg: "bg-indigo-50",  text: "text-indigo-700",  border: "border-indigo-200",  bar: "bg-indigo-600",  btn: "bg-indigo-600 hover:bg-indigo-700 text-white" },
+        rose:    { bg: "bg-rose-50",    text: "text-rose-700",    border: "border-rose-200",    bar: "bg-rose-500",    btn: "bg-rose-600 hover:bg-rose-700 text-white" },
+        amber:   { bg: "bg-amber-50",   text: "text-amber-700",   border: "border-amber-200",   bar: "bg-amber-500",   btn: "bg-amber-600 hover:bg-amber-700 text-white" },
+        cyan:    { bg: "bg-cyan-50",    text: "text-cyan-700",    border: "border-cyan-200",    bar: "bg-cyan-500",    btn: "bg-cyan-600 hover:bg-cyan-700 text-white" },
+        emerald: { bg: "bg-emerald-50", text: "text-emerald-700", border: "border-emerald-200", bar: "bg-emerald-500", btn: "bg-emerald-600 hover:bg-emerald-700 text-white" },
+        violet:  { bg: "bg-violet-50",  text: "text-violet-700",  border: "border-violet-200",  bar: "bg-violet-600",  btn: "bg-violet-600 hover:bg-violet-700 text-white" }
+      };
+
+      const NAV_ITEMS = [
+        { id: "home", label: "Accueil", icon: "home" },
+        { id: "cours", label: "Cours", icon: "book-open" },
+        { id: "quiz", label: "Quiz", icon: "zap" },
+        { id: "flashcards", label: "Cartes", icon: "layers" },
+        { id: "examens", label: "Examens", icon: "file-check-2" }
+      ];
+
+      function defaultState() {
+        return {
+          xp: 0,
+          streak: 0,
+          lastActiveDate: null,
+          activeDays: [],
+          masteredFiches: [],
+          lastFicheId: null,
+          masteredCards: [],
+          reviewCards: [],
+          quizHistory: [], // { date, matiere, score, total }
+          quizErrors: [],  // array of quiz ids
+          examScores: {}   // examId -> { total, notes: [..], date }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          return Object.assign(defaultState(), JSON.parse(raw));
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function todayStr() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function markActivity(xpGain = 0) {
+        const today = todayStr();
+        if (!state.activeDays.includes(today)) {
+          state.activeDays.push(today);
+          const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+          if (state.lastActiveDate === yesterday) {
+            state.streak = (state.streak || 0) + 1;
+          } else {
+            state.streak = 1;
+          }
+          state.lastActiveDate = today;
+        } else if (!state.streak) {
+          state.streak = 1;
+        }
+        if (xpGain > 0) state.xp += xpGain;
+        saveState();
+      }
+
+      // UI state
+      let view = "home";
+      let coursFilter = "all";
+      let coursSearch = "";
+      let activeFicheId = null;
+
+      let quizFilter = "all";
+      let quizCount = 10;
+      let quizMode = "normal"; // normal | errors
+      let activeQuiz = null; // { questions, index, selected, answered, score, errors, matiere }
+
+      let fcFilter = "all";
+      let fcOnlyReview = false;
+      let fcIndex = 0;
+      let fcFlipped = false;
+
+      let activeExamId = null;
+      let examOpenCorrige = {};
+      let examNotes = {};
+      let timerSeconds = 55 * 60;
+      let timerInterval = null;
+      let timerRunning = false;
+
+      function esc(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatRich(str) {
+        // Protect math delimiters from italic/bold replacement
+        const tokens = [];
+        let safe = String(str ?? "").replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/g, (m) => {
+          const i = tokens.push(m) - 1;
+          return `@@MATH${i}@@`;
+        });
+        safe = esc(safe);
+        safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+        safe = safe.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+        safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 text-indigo-700 text-[0.9em] font-mono">$1</code>');
+        safe = safe.replace(/\n/g, "<br/>");
+        safe = safe.replace(/@@MATH(\d+)@@/g, (_, idx) => esc(tokens[Number(idx)]));
+        return safe;
+      }
+
+      function getMatiere(id) {
+        return DATA.matieres.find((m) => m.id === id) || DATA.matieres[0];
+      }
+
+      function colorsOf(matiereId) {
+        const m = getMatiere(matiereId);
+        return COLOR_MAP[m.couleur] || COLOR_MAP.indigo;
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.add("hidden"), 2500);
+      }
+
+      function renderMath(el) {
+        if (window.renderMathInElement && el) {
+          try {
+            window.renderMathInElement(el, {
+              delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false }
+              ],
+              throwOnError: false
+            });
+          } catch {}
+        }
+      }
+
+      function renderNav() {
+        const desk = document.getElementById("desktop-nav");
+        const mob = document.getElementById("mobile-nav");
+        desk.innerHTML = NAV_ITEMS.map((item) => {
+          const active = view === item.id;
+          return `<button onclick="setView('${item.id}')"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition ${active ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}">
+            <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>${item.label}
+          </button>`;
+        }).join("");
+
+        mob.innerHTML = NAV_ITEMS.map((item) => {
+          const active = view === item.id;
+          return `<button onclick="setView('${item.id}')"
+            class="flex flex-col items-center justify-center py-2 gap-0.5 text-[10px] font-bold transition ${active ? "text-indigo-600" : "text-slate-500"}">
+            <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+            <span>${item.label}</span>
+          </button>`;
+        }).join("");
+      }
+
+      function render() {
+        renderNav();
+        const root = document.getElementById("app");
+        if (view === "home") root.innerHTML = renderHome();
+        else if (view === "cours") root.innerHTML = renderCours();
+        else if (view === "quiz") root.innerHTML = renderQuiz();
+        else if (view === "flashcards") root.innerHTML = renderFlashcards();
+        else if (view === "examens") root.innerHTML = renderExamens();
+        if (window.lucide) lucide.createIcons();
+        renderMath(root);
+      }
+
+      // ================= VUE ACCUEIL =================
+      function renderHome() {
+        const totalFiches = DATA.fiches.length;
+        const doneFiches = state.masteredFiches.length;
+        const pctGlobal = Math.round((doneFiches / totalFiches) * 100);
+        const totalQuizDone = state.quizHistory.reduce((s, h) => s + h.total, 0);
+        const totalQuizGood = state.quizHistory.reduce((s, h) => s + h.score, 0);
+        const avgQuiz = totalQuizDone ? Math.round((totalQuizGood / totalQuizDone) * 100) : null;
+        const lastFiche = state.lastFicheId ? DATA.fiches.find((f) => f.id === state.lastFicheId) : DATA.fiches[0];
+        const examsDone = Object.keys(state.examScores).length;
+
+        const matiereCards = DATA.matieres.map((m) => {
+          const c = COLOR_MAP[m.couleur];
+          const fichesM = DATA.fiches.filter((f) => f.matiere === m.id);
+          const doneM = fichesM.filter((f) => state.masteredFiches.includes(f.id)).length;
+          const pctM = Math.round((doneM / fichesM.length) * 100);
+          return `
+            <button onclick="openCoursFor('${m.id}')" class="bg-white rounded-2xl border border-slate-200 p-4 text-left hover:border-indigo-300 hover:shadow-md transition group">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-10 h-10 rounded-xl ${c.bg} flex items-center justify-center text-xl">${m.emoji}</div>
+                <span class="text-xs font-extrabold ${c.text} ${c.bg} px-2 py-0.5 rounded-full">${doneM}/${fichesM.length}</span>
+              </div>
+              <div class="font-bold text-slate-900 mt-3 text-sm group-hover:text-indigo-600 transition">${esc(m.nom)}</div>
+              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">${esc(m.description)}</p>
+              <div class="mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${c.bar} rounded-full transition-all" style="width:${pctM}%"></div>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-6">
+            <!-- Hero -->
+            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white p-6 sm:p-8 shadow-lg">
+              <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-xl">
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-bold">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Programme officiel 4ème • 100 % gratuit
+                  </div>
+                  <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bonjour Léa ! Prête à cartonner ?</h1>
+                  <p class="text-indigo-100 text-sm sm:text-base">
+                    24 fiches de cours, 60 flashcards, 60 quiz corrigés et 6 contrôles blancs notés sur 20.
+                  </p>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+                  <div class="bg-white/15 backdrop-blur-xs rounded-2xl px-3.5 py-3 text-center">
+                    <div class="text-xl sm:text-2xl font-extrabold">${state.streak || 0}j</div>
+                    <div class="text-[10px] uppercase tracking-wider text-indigo-100 font-semibold">Série</div>
+                  </div>
+                  <div class="bg-white/15 backdrop-blur-xs rounded-2xl px-3.5 py-3 text-center">
+                    <div class="text-xl sm:text-2xl font-extrabold">${state.xp}</div>
+                    <div class="text-[10px] uppercase tracking-wider text-indigo-100 font-semibold">XP</div>
+                  </div>
+                  <div class="bg-white/15 backdrop-blur-xs rounded-2xl px-3.5 py-3 text-center">
+                    <div class="text-xl sm:text-2xl font-extrabold">${pctGlobal}%</div>
+                    <div class="text-[10px] uppercase tracking-wider text-indigo-100 font-semibold">Fiches</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick actions -->
+              <div class="relative z-10 mt-6 flex flex-wrap gap-2.5">
+                <button onclick="openFiche('${lastFiche.id}')" class="inline-flex items-center gap-2 bg-white text-indigo-700 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl hover:bg-indigo-50 transition shadow-sm">
+                  <i data-lucide="play" class="w-4 h-4"></i> Continuer : ${esc(lastFiche.titre.slice(0, 28))}${lastFiche.titre.length > 28 ? "…" : ""}
+                </button>
+                <button onclick="startQuickQuiz()" class="inline-flex items-center gap-2 bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl hover:bg-emerald-600 transition shadow-sm">
+                  <i data-lucide="zap" class="w-4 h-4"></i> Quiz express (10 Q)
+                </button>
+                <button onclick="setView('examens')" class="inline-flex items-center gap-2 bg-white/15 border border-white/25 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl hover:bg-white/25 transition">
+                  <i data-lucide="timer" class="w-4 h-4"></i> Contrôle blanc
+                </button>
+              </div>
+            </section>
+
+            <!-- Stats strip -->
+            <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs font-semibold text-slate-500">Fiches maîtrisées</div>
+                <div class="text-2xl font-extrabold text-slate-900 mt-1">${doneFiches}<span class="text-sm font-semibold text-slate-400">/${totalFiches}</span></div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs font-semibold text-slate-500">Réussite aux quiz</div>
+                <div class="text-2xl font-extrabold text-emerald-600 mt-1">${avgQuiz !== null ? avgQuiz + "%" : "—"}</div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs font-semibold text-slate-500">Cartes maîtrisées</div>
+                <div class="text-2xl font-extrabold text-violet-600 mt-1">${state.masteredCards.length}<span class="text-sm font-semibold text-slate-400">/${DATA.flashcards.length}</span></div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-4">
+                <div class="text-xs font-semibold text-slate-500">Examens notés</div>
+                <div class="text-2xl font-extrabold text-indigo-600 mt-1">${examsDone}<span class="text-sm font-semibold text-slate-400">/${DATA.examens.length}</span></div>
+              </div>
+            </section>
+
+            <!-- Subjects -->
+            <section class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-lg font-extrabold text-slate-900">Tes 6 matières de 4ème</h2>
+                <button onclick="setView('cours')" class="text-xs font-bold text-indigo-600 hover:underline">Voir les 24 fiches →</button>
+              </div>
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">${matiereCards}</div>
+            </section>
+
+            <!-- Suivi Tina & lien Meilleur Collège -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                </div>
+                <div class="space-y-2">
+                  <h3 class="font-extrabold text-emerald-950 text-sm">Suivi pour Tina (Parents)</h3>
+                  <p class="text-xs text-emerald-800 leading-relaxed">
+                    Envoie en 1 clic ton résumé de progression (fiches, scores quiz et notes aux examens blancs) par Messages, WhatsApp ou Mail.
+                  </p>
+                  <button onclick="openShareModal()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-600 text-white px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Partager le bilan à Tina
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-2xl p-5 flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                </div>
+                <div class="space-y-2">
+                  <h3 class="font-extrabold text-slate-900 text-sm">Comparer les collèges</h3>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Retrouve les résultats au brevet, la valeur ajoutée et les indicateurs officiels de tous les collèges de France.
+                  </p>
+                  <a href="https://davattar.github.io/meilleur-college/" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-3.5 py-2 rounded-lg hover:bg-blue-100 transition">
+                    Ouvrir ClassementCollèges <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  </a>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
+      // ================= VUE COURS =================
+      function renderCours() {
+        if (activeFicheId) {
+          const f = DATA.fiches.find((x) => x.id === activeFicheId);
+          if (f) return renderFicheReader(f);
+        }
+
+        const q = coursSearch.trim().toLowerCase();
+        const filtered = DATA.fiches.filter((f) => {
+          if (coursFilter !== "all" && f.matiere !== coursFilter) return false;
+          if (q && !(f.titre.toLowerCase().includes(q) || f.resume.toLowerCase().includes(q))) return false;
+          return true;
+        });
+
+        const chips = [
+          `<button onclick="setCoursFilter('all')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${coursFilter === "all" ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200"}">Toutes (${DATA.fiches.length})</button>`,
+          ...DATA.matieres.map((m) => {
+            const active = coursFilter === m.id;
+            return `<button onclick="setCoursFilter('${m.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${active ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">${m.emoji} ${esc(m.nom)}</button>`;
+          })
+        ].join("");
+
+        const cards = filtered.map((f) => {
+          const m = getMatiere(f.matiere);
+          const c = colorsOf(f.matiere);
+          const done = state.masteredFiches.includes(f.id);
+          return `
+            <button onclick="openFiche('${f.id}')" class="bg-white rounded-2xl border ${done ? "border-emerald-300" : "border-slate-200"} p-4 sm:p-5 text-left hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${c.bg} ${c.text}">${m.emoji} ${esc(m.nom)}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[11px] text-slate-400 font-semibold">${esc(f.duree)}</span>
+                    ${done ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700">Maîtrisé ✓</span>' : ""}
+                  </div>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">${esc(f.titre)}</h3>
+                <p class="text-xs text-slate-500 mt-1 line-clamp-2">${esc(f.resume)}</p>
+              </div>
+              <div class="text-xs font-bold text-indigo-600 inline-flex items-center gap-1">Lire la fiche <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></div>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-extrabold text-slate-900">Fiches de cours (4ème)</h1>
+                <p class="text-xs text-slate-500">${state.masteredFiches.length}/${DATA.fiches.length} fiches maîtrisées</p>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${esc(coursSearch)}" oninput="updateCoursSearch(this.value)" placeholder="Rechercher un chapitre..."
+                  class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${chips}</div>
+
+            ${filtered.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">${cards}</div>` : `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-sm text-slate-500">Aucune fiche ne correspond à ta recherche.</div>`}
+          </div>
+        `;
+      }
+
+      function renderFicheReader(f) {
+        const m = getMatiere(f.matiere);
+        const c = colorsOf(f.matiere);
+        const done = state.masteredFiches.includes(f.id);
+
+        const secs = f.sections.map((s) => `
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">${esc(s.sousTitre)}</h2>
+            <div class="text-sm text-slate-700 leading-relaxed space-y-1">${formatRich(s.contenu)}</div>
+          </section>
+        `).join("");
+
+        return `
+          <div class="space-y-4 max-w-3xl mx-auto">
+            <button onclick="closeFiche()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour aux fiches
+            </button>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${c.bg} ${c.text}">${m.emoji} ${esc(m.nom)}</span>
+                <span class="text-xs font-semibold text-slate-500"><i data-lucide="clock" class="w-3.5 h-3.5 inline -mt-0.5"></i> ${esc(f.duree)}</span>
+                ${done ? '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">Maîtrisé ✓</span>' : ""}
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">${esc(f.titre)}</h1>
+              <p class="text-sm text-slate-600">${esc(f.resume)}</p>
+            </div>
+
+            <div class="space-y-3">${secs}</div>
+
+            <!-- À retenir -->
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 space-y-2">
+              <div class="flex items-center gap-2 font-extrabold text-emerald-900 text-sm">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i> À retenir absolument
+              </div>
+              <ul class="space-y-1.5 text-sm text-emerald-900">
+                ${f.aRetenir.map((r) => `<li class="flex gap-2"><span>•</span><span>${formatRich(r)}</span></li>`).join("")}
+              </ul>
+            </div>
+
+            <!-- Pièges -->
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-2">
+              <div class="flex items-center gap-2 font-extrabold text-amber-900 text-sm">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i> Pièges fréquents en contrôle
+              </div>
+              <ul class="space-y-1.5 text-sm text-amber-900">
+                ${f.pieges.map((p) => `<li class="flex gap-2"><span>•</span><span>${formatRich(p)}</span></li>`).join("")}
+              </ul>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+              <button onclick="toggleFicheMastered('${f.id}')"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm transition ${done ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"}">
+                <i data-lucide="${done ? "check-circle" : "check"}" class="w-4 h-4"></i>
+                ${done ? "Fiche maîtrisée ✓ (annuler)" : "Marquer comme maîtrisée (+20 XP)"}
+              </button>
+              <button onclick="launchQuizFor('${f.matiere}')"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                <i data-lucide="zap" class="w-4 h-4"></i> Lancer le quiz ${esc(m.nom)}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ================= VUE QUIZ =================
+      function renderQuiz() {
+        if (activeQuiz) return renderActiveQuiz();
+
+        const errCount = state.quizErrors.length;
+        return `
+          <div class="max-w-2xl mx-auto space-y-5">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900">Quiz interactifs</h1>
+              <p class="text-sm text-slate-500">Correction immédiate expliquée — ${DATA.quiz.length} questions conformes au programme de 4ème.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-5">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">1. Choisis la matière</div>
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="setQuizFilter('all')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${quizFilter === "all" && quizMode === "normal" ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-700 border-slate-200"}">🎲 Mixte 4ème</button>
+                  ${DATA.matieres.map((m) => `
+                    <button onclick="setQuizFilter('${m.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${quizFilter === m.id && quizMode === "normal" ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200"}">${m.emoji} ${esc(m.nom)}</button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">2. Nombre de questions</div>
+                <div class="flex gap-2">
+                  ${[5, 10, 99].map((n) => `
+                    <button onclick="setQuizCount(${n})" class="px-4 py-2 rounded-xl text-xs font-bold border transition ${quizCount === n ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-200"}">${n === 99 ? "Toutes" : n + " questions"}</button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                <button onclick="startQuiz('normal')" class="flex-1 inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-3.5 rounded-xl shadow-sm transition">
+                  <i data-lucide="play" class="w-4 h-4"></i> Démarrer le quiz
+                </button>
+                <button onclick="startQuiz('errors')" ${errCount === 0 ? "disabled" : ""}
+                  class="inline-flex items-center justify-center gap-2 font-bold text-sm px-5 py-3.5 rounded-xl border transition ${errCount > 0 ? "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100" : "bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed"}">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Réviser mes erreurs (${errCount})
+                </button>
+              </div>
+            </div>
+
+            ${state.quizHistory.length ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                <h2 class="text-sm font-extrabold text-slate-900">Derniers scores</h2>
+                <div class="space-y-2">
+                  ${state.quizHistory.slice(-5).reverse().map((h) => {
+                    const label = h.matiere === "all" ? "Mixte 4ème" : (h.matiere === "errors" ? "Erreurs" : getMatiere(h.matiere).nom);
+                    const pct = Math.round((h.score / h.total) * 100);
+                    return `<div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-100 last:border-0">
+                      <span class="font-semibold text-slate-700">${esc(label)} <span class="text-slate-400 font-normal">• ${esc(h.date)}</span></span>
+                      <span class="font-extrabold ${pct >= 70 ? "text-emerald-600" : "text-amber-600"}">${h.score}/${h.total} (${pct}%)</span>
+                    </div>`;
+                  }).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+
+      function renderActiveQuiz() {
+        const qz = activeQuiz;
+        if (qz.index >= qz.questions.length) {
+          const pct = Math.round((qz.score / qz.questions.length) * 100);
+          const msg = pct >= 80 ? "Bravo Léa, super maîtrise ! 🔥" : pct >= 50 ? "Bien joué ! Quelques révisions et c'est parfait." : "Courage ! Relis la fiche et réessaie.";
+          return `
+            <div class="max-w-xl mx-auto bg-white rounded-3xl border border-slate-200 p-7 text-center space-y-5">
+              <div class="w-16 h-16 mx-auto rounded-2xl ${pct >= 70 ? "bg-emerald-100 text-emerald-600" : "bg-amber-100 text-amber-600"} flex items-center justify-center text-3xl">
+                ${pct >= 80 ? "🏆" : pct >= 50 ? "👏" : "💪"}
+              </div>
+              <div>
+                <div class="text-4xl font-extrabold text-slate-900">${qz.score} / ${qz.questions.length}</div>
+                <div class="text-sm font-bold text-indigo-600 mt-1">${pct}% de bonnes réponses • +${qz.score * 10} XP</div>
+                <p class="text-sm text-slate-600 mt-2">${msg}</p>
+              </div>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="exitQuiz()" class="flex-1 px-5 py-3 rounded-xl font-bold text-sm bg-slate-100 text-slate-800 hover:bg-slate-200 transition">Choisir un autre quiz</button>
+                ${qz.errors.length ? `<button onclick="retrySessionErrors()" class="flex-1 px-5 py-3 rounded-xl font-bold text-sm bg-rose-600 text-white hover:bg-rose-700 transition">Revoir les ${qz.errors.length} erreur(s)</button>` : ""}
+              </div>
+            </div>
+          `;
+        }
+
+        const item = qz.questions[qz.index];
+        const m = getMatiere(item.matiere);
+        const c = colorsOf(item.matiere);
+        const pct = Math.round(((qz.index) / qz.questions.length) * 100);
+
+        const optionsHtml = item.choix.map((opt, idx) => {
+          let cls = "bg-white border-slate-200 hover:border-indigo-300 text-slate-800";
+          if (qz.answered) {
+            if (idx === item.rep) cls = "bg-emerald-50 border-emerald-500 text-emerald-900";
+            else if (idx === qz.selected) cls = "bg-rose-50 border-rose-500 text-rose-900";
+            else cls = "bg-slate-50 border-slate-200 text-slate-400";
+          }
+          return `<button onclick="answerQuiz(${idx})" ${qz.answered ? "disabled" : ""}
+            class="w-full text-left px-4 py-3.5 rounded-xl border-2 text-sm font-semibold transition flex items-center gap-3 ${cls}">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 text-xs font-extrabold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+            <span>${formatRich(opt)}</span>
+          </button>`;
+        }).join("");
+
+        return `
+          <div class="max-w-2xl mx-auto space-y-4">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+              <button onclick="exitQuiz()" class="inline-flex items-center gap-1 hover:text-slate-900"><i data-lucide="x" class="w-4 h-4"></i> Quitter</button>
+              <span>Question ${qz.index + 1} / ${qz.questions.length}</span>
+              <span class="text-emerald-600">Score : ${qz.score}</span>
+            </div>
+            <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 transition-all" style="width:${pct}%"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${c.bg} ${c.text}">${m.emoji} ${esc(m.nom)}</span>
+                <span class="text-xs font-semibold text-slate-400">${esc(item.theme)}</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">${formatRich(item.q)}</h2>
+              <div class="space-y-2.5">${optionsHtml}</div>
+
+              ${qz.answered ? `
+                <div class="rounded-2xl p-4 text-sm ${qz.selected === item.rep ? "bg-emerald-50 border border-emerald-200 text-emerald-900" : "bg-rose-50 border border-rose-200 text-rose-900"}">
+                  <div class="font-extrabold mb-1">${qz.selected === item.rep ? "Exact ! ✓" : "Pas tout à fait…"}</div>
+                  <div>${formatRich(item.exp)}</div>
+                </div>
+                <button onclick="nextQuizQuestion()" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                  ${qz.index + 1 < qz.questions.length ? "Question suivante →" : "Voir mon score"}
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      // ================= VUE FLASHCARDS =================
+      function getFilteredCards() {
+        return DATA.flashcards.filter((card) => {
+          if (fcFilter !== "all" && card.matiere !== fcFilter) return false;
+          if (fcOnlyReview && !state.reviewCards.includes(card.id)) return false;
+          return true;
+        });
+      }
+
+      function renderFlashcards() {
+        const list = getFilteredCards();
+        if (fcIndex >= list.length) fcIndex = 0;
+        const card = list[fcIndex];
+
+        const chips = [
+          `<button onclick="setFcFilter('all')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border ${fcFilter === "all" ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200"}">Toutes (${DATA.flashcards.length})</button>`,
+          ...DATA.matieres.map((m) => `<button onclick="setFcFilter('${m.id}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border ${fcFilter === m.id ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-600 border-slate-200"}">${m.emoji} ${esc(m.nom)}</button>`)
+        ].join("");
+
+        return `
+          <div class="max-w-xl mx-auto space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h1 class="text-2xl font-extrabold text-slate-900">Flashcards</h1>
+                <p class="text-xs text-slate-500">${state.masteredCards.length}/${DATA.flashcards.length} maîtrisées • ${state.reviewCards.length} à revoir</p>
+              </div>
+              <button onclick="toggleFcOnlyReview()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${fcOnlyReview ? "bg-amber-100 text-amber-800 border-amber-300" : "bg-white text-slate-600 border-slate-200"}">
+                À revoir (${state.reviewCards.length})
+              </button>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${chips}</div>
+
+            ${!card ? `
+              <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-2">
+                <div class="text-3xl">🎉</div>
+                <div class="font-bold text-slate-800">Aucune carte à revoir ici !</div>
+                <button onclick="toggleFcOnlyReview()" class="text-xs font-bold text-indigo-600 hover:underline">Afficher toutes les cartes</button>
+              </div>
+            ` : `
+              <div class="text-center text-xs font-bold text-slate-400">Carte ${fcIndex + 1} / ${list.length} • Touche la carte pour la retourner</div>
+              <div class="card-flip ${fcFlipped ? "flipped" : ""} cursor-pointer" onclick="flipCard()">
+                <div class="card-flip-inner min-h-[260px]">
+                  <div class="card-face absolute inset-0 bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${colorsOf(card.matiere).bg} ${colorsOf(card.matiere).text}">${getMatiere(card.matiere).emoji} ${esc(card.theme)}</span>
+                      <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Question</span>
+                    </div>
+                    <div class="text-lg sm:text-xl font-extrabold text-slate-900 text-center leading-snug my-4">${formatRich(card.question)}</div>
+                    <div class="text-center text-xs font-semibold text-indigo-600">Appuie pour voir la réponse ↻</div>
+                  </div>
+                  <div class="card-face card-back absolute inset-0 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-3xl shadow-md p-6 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">${esc(card.theme)}</span>
+                      <span class="text-[11px] font-bold text-indigo-100 uppercase tracking-wider">Réponse</span>
+                    </div>
+                    <div class="text-base sm:text-lg font-semibold text-center leading-relaxed my-4 [&_strong]:text-white">${formatRich(card.reponse)}</div>
+                    <div class="text-center text-xs text-indigo-100">Évalue ta réponse ci-dessous ↓</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <button onclick="gradeCard('${card.id}', false)" class="py-3.5 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+                  ↻ À revoir
+                </button>
+                <button onclick="gradeCard('${card.id}', true)" class="py-3.5 rounded-xl font-bold text-sm bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+                  ✓ Je maîtrise
+                </button>
+              </div>
+              <div class="flex justify-between text-xs font-bold text-slate-500 pt-1">
+                <button onclick="moveCard(-1)" class="hover:text-slate-900">← Précédente</button>
+                <button onclick="moveCard(1)" class="hover:text-slate-900">Suivante →</button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // ================= VUE EXAMENS BLANCS =================
+      function fmtTimer(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function renderExamens() {
+        if (activeExamId) {
+          const ex = DATA.examens.find((e) => e.id === activeExamId);
+          if (ex) return renderActiveExam(ex);
+        }
+
+        const cards = DATA.examens.map((ex) => {
+          const m = getMatiere(ex.matiere);
+          const c = colorsOf(ex.matiere);
+          const saved = state.examScores[ex.id];
+          return `
+            <button onclick="openExam('${ex.id}')" class="bg-white rounded-2xl border border-slate-200 p-5 text-left hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${c.bg} ${c.text}">${m.emoji} ${esc(m.nom)}</span>
+                  <span class="text-xs font-bold text-slate-500">⏱ ${ex.dureeMin} min • /${ex.totalPoints}</span>
+                </div>
+                <h3 class="font-extrabold text-slate-900 text-base">${esc(ex.titre)}</h3>
+                <p class="text-xs text-slate-500 mt-1">${ex.exercices.length} exercices progressifs avec corrigé détaillé et auto-notation.</p>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-indigo-600">Ouvrir le sujet →</span>
+                ${saved ? `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${saved.total >= 12 ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">Note : ${saved.total}/20</span>` : ""}
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-4">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900">Contrôles & examens blancs (DS)</h1>
+              <p class="text-sm text-slate-500">Sujets complets notés sur 20, chronomètre 55 min, corrigé détaillé et sauvegarde des notes.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cards}</div>
+          </div>
+        `;
+      }
+
+      function renderActiveExam(ex) {
+        const m = getMatiere(ex.matiere);
+        const c = colorsOf(ex.matiere);
+        const notes = examNotes[ex.id] || ex.exercices.map(() => 0);
+        const total = Math.round(notes.reduce((a, b) => a + Number(b || 0), 0) * 2) / 2;
+
+        const exBlocks = ex.exercices.map((exo, idx) => {
+          const isOpen = !!examOpenCorrige[idx];
+          const val = Number(notes[idx] ?? 0);
+          return `
+            <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-extrabold text-slate-900 text-base">${esc(exo.titre)}</h2>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-extrabold ${c.bg} ${c.text}">${exo.points} pts</span>
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed">${formatRich(exo.enonce)}</p>
+              <ul class="space-y-1.5 text-sm text-slate-800 bg-slate-50 rounded-xl p-3.5">
+                ${exo.questions.map((q) => `<li>${formatRich(q)}</li>`).join("")}
+              </ul>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <button onclick="toggleCorrige(${idx})" class="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+                  <i data-lucide="${isOpen ? "eye-off" : "eye"}" class="w-3.5 h-3.5"></i>
+                  ${isOpen ? "Masquer le corrigé" : "Voir le corrigé"}
+                </button>
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+                  <span>Auto-note :</span>
+                  <input type="range" min="0" max="${exo.points}" step="0.5" value="${val}"
+                    oninput="setExamNote('${ex.id}', ${idx}, this.value)" class="w-24 accent-indigo-600" />
+                  <span id="note-val-${idx}" class="w-12 text-right font-extrabold text-indigo-700">${val}/${exo.points}</span>
+                </div>
+              </div>
+
+              ${isOpen ? `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-950 leading-relaxed">
+                  <div class="font-extrabold text-emerald-800 text-xs uppercase tracking-wider mb-1">Corrigé détaillé</div>
+                  ${formatRich(exo.corrige)}
+                </div>
+              ` : ""}
+            </section>
+          `;
+        }).join("");
+
+        return `
+          <div class="max-w-3xl mx-auto space-y-4">
+            <button onclick="closeExam()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour aux examens
+            </button>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${c.bg} ${c.text}">${m.emoji} ${esc(m.nom)}</span>
+                  <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">${esc(ex.titre)}</h1>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-900 text-white rounded-2xl px-4 py-2.5 shrink-0">
+                  <span id="exam-timer" class="font-mono text-xl font-extrabold tracking-wider">${fmtTimer(timerSeconds)}</span>
+                  <button onclick="toggleTimer()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25" title="Démarrer/Pause">
+                    <i data-lucide="${timerRunning ? "pause" : "play"}" class="w-4 h-4"></i>
+                  </button>
+                  <button onclick="resetTimer(${ex.dureeMin})" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25" title="Réinitialiser">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl p-3.5 border border-slate-100">${formatRich(ex.contexte)}</div>
+            </div>
+
+            <div class="space-y-3">${exBlocks}</div>
+
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <div class="text-xs uppercase tracking-wider text-indigo-100 font-bold">Total auto-évalué</div>
+                <div class="text-3xl font-extrabold"><span id="exam-total">${total}</span> / ${ex.totalPoints}</div>
+              </div>
+              <button onclick="saveExamScore('${ex.id}')" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-white text-indigo-700 font-extrabold text-sm hover:bg-indigo-50 transition shadow-sm">
+                Enregistrer ma note (+50 XP)
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ================= MODALS =================
+      function buildSummaryText() {
+        const lines = [
+          `📚 Bilan Révisions 4ème de Léa (${new Date().toLocaleDateString("fr-FR")})`,
+          `• Série active : ${state.streak || 0} jour(s) | XP : ${state.xp}`,
+          `• Fiches maîtrisées : ${state.masteredFiches.length}/${DATA.fiches.length}`,
+          `• Flashcards maîtrisées : ${state.masteredCards.length}/${DATA.flashcards.length}`
+        ];
+        const totalQuizDone = state.quizHistory.reduce((s, h) => s + h.total, 0);
+        const totalQuizGood = state.quizHistory.reduce((s, h) => s + h.score, 0);
+        if (totalQuizDone) {
+          lines.push(`• Quiz global : ${Math.round((totalQuizGood / totalQuizDone) * 100)}% (${totalQuizGood}/${totalQuizDone})`);
+        }
+        const examKeys = Object.keys(state.examScores);
+        if (examKeys.length) {
+          lines.push("• Notes examens blancs :");
+          examKeys.forEach((k) => {
+            const ex = DATA.examens.find((e) => e.id === k);
+            if (ex) lines.push(`  - ${ex.nom || ex.titre} : ${state.examScores[k].total}/20 (${state.examScores[k].date})`);
+          });
+        }
+        lines.push(`Lien : https://davattar.github.io/revisions-4eme/`);
+        return lines.join("\n");
+      }
+
+      function showModal(html) {
+        const root = document.getElementById("modal-root");
+        document.getElementById("modal-box").innerHTML = html;
+        root.classList.remove("hidden");
+        root.classList.add("flex");
+        if (window.lucide) lucide.createIcons();
+      }
+
+      window.closeModal = function () {
+        const root = document.getElementById("modal-root");
+        root.classList.add("hidden");
+        root.classList.remove("flex");
+      };
+
+      document.getElementById("modal-root").addEventListener("click", (e) => {
+        if (e.target.id === "modal-root") closeModal();
+      });
+
+      window.openShareModal = function () {
+        const summary = buildSummaryText();
+        showModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-lg text-slate-900">Partager le bilan à Tina</h3>
+              <button onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-500">Envoie ce récapitulatif sur iPhone (Messages, WhatsApp, Mail) ou copie-le.</p>
+            <textarea readonly id="share-text" rows="9" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 font-mono text-slate-700">${esc(summary)}</textarea>
+            <div class="flex gap-2">
+              <button onclick="nativeShare()" class="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700">
+                <i data-lucide="share-2" class="w-4 h-4"></i> Partager
+              </button>
+              <button onclick="copyShare()" class="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">
+                <i data-lucide="copy" class="w-4 h-4"></i> Copier
+              </button>
+            </div>
+          </div>
+        `);
+      };
+
+      window.nativeShare = async function () {
+        const text = buildSummaryText();
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: "Bilan Révisions 4ème de Léa", text });
+            closeModal();
+            return;
+          } catch {}
+        }
+        window.copyShare();
+      };
+
+      window.copyShare = async function () {
+        const text = buildSummaryText();
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Bilan copié !");
+          closeModal();
+        } catch {
+          const el = document.getElementById("share-text");
+          if (el) { el.select(); document.execCommand("copy"); showToast("Bilan copié !"); }
+        }
+      };
+
+      window.openInstallModal = function () {
+        showModal(`
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-lg text-slate-900">Installer sur iPhone</h3>
+              <button onclick="closeModal()" class="p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-xs text-slate-600">Transforme ce site en vraie icône d'application plein écran sur l'iPhone de Léa ou de Tina :</p>
+            <ol class="space-y-3 text-sm text-slate-800">
+              <li class="flex gap-3 items-start"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0">1</span><span>Ouvre ce lien dans <strong>Safari</strong> sur iPhone.</span></li>
+              <li class="flex gap-3 items-start"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0">2</span><span>Appuie sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut).</span></li>
+              <li class="flex gap-3 items-start"><span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0">3</span><span>Choisis <strong>« Sur l'écran d'accueil »</strong> puis <strong>Ajouter</strong>.</span></li>
+            </ol>
+            <button onclick="closeModal()" class="w-full py-3 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700">Compris !</button>
+          </div>
+        `);
+      };
+
+      // ================= ACTIONS =================
+      window.setView = function (v) {
+        view = v;
+        if (v !== "cours") activeFicheId = null;
+        if (v !== "examens") stopTimer();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      };
+
+      window.openCoursFor = function (matiereId) {
+        coursFilter = matiereId;
+        activeFicheId = null;
+        setView("cours");
+      };
+
+      window.setCoursFilter = function (f) {
+        coursFilter = f;
+        render();
+      };
+
+      window.updateCoursSearch = function (val) {
+        coursSearch = val;
+        const pos = document.activeElement?.selectionStart;
+        render();
+        const input = document.querySelector('input[placeholder*="Rechercher"]');
+        if (input) { input.focus(); if (pos != null) input.setSelectionRange(pos, pos); }
+      };
+
+      window.openFiche = function (id) {
+        activeFicheId = id;
+        state.lastFicheId = id;
+        saveState();
+        view = "cours";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      };
+
+      window.closeFiche = function () {
+        activeFicheId = null;
+        render();
+      };
+
+      window.toggleFicheMastered = function (id) {
+        const idx = state.masteredFiches.indexOf(id);
+        if (idx >= 0) {
+          state.masteredFiches.splice(idx, 1);
+          showToast("Fiche retirée des fiches maîtrisées");
+        } else {
+          state.masteredFiches.push(id);
+          markActivity(20);
+          showToast("Bravo ! +20 XP 🎉");
+        }
+        saveState();
+        render();
+      };
+
+      window.setQuizFilter = function (f) { quizFilter = f; quizMode = "normal"; render(); };
+      window.setQuizCount = function (n) { quizCount = n; render(); };
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      window.startQuiz = function (mode) {
+        quizMode = mode || "normal";
+        let pool;
+        if (quizMode === "errors") {
+          pool = DATA.quiz.filter((q) => state.quizErrors.includes(q.id));
+          if (!pool.length) return showToast("Aucune erreur à réviser !");
+        } else {
+          pool = quizFilter === "all" ? DATA.quiz : DATA.quiz.filter((q) => q.matiere === quizFilter);
+        }
+        const selected = shuffle(pool).slice(0, quizCount === 99 ? pool.length : quizCount);
+        activeQuiz = { questions: selected, index: 0, selected: null, answered: false, score: 0, errors: [], matiere: quizMode === "errors" ? "errors" : quizFilter };
+        view = "quiz";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      };
+
+      window.startQuickQuiz = function () {
+        quizFilter = "all";
+        quizCount = 10;
+        startQuiz("normal");
+      };
+
+      window.launchQuizFor = function (matiereId) {
+        quizFilter = matiereId;
+        quizCount = 10;
+        startQuiz("normal");
+      };
+
+      window.answerQuiz = function (idx) {
+        if (!activeQuiz || activeQuiz.answered) return;
+        const item = activeQuiz.questions[activeQuiz.index];
+        activeQuiz.selected = idx;
+        activeQuiz.answered = true;
+        if (idx === item.rep) {
+          activeQuiz.score += 1;
+          state.quizErrors = state.quizErrors.filter((id) => id !== item.id);
+        } else {
+          activeQuiz.errors.push(item.id);
+          if (!state.quizErrors.includes(item.id)) state.quizErrors.push(item.id);
+        }
+        saveState();
+        render();
+      };
+
+      window.nextQuizQuestion = function () {
+        if (!activeQuiz) return;
+        activeQuiz.index += 1;
+        activeQuiz.selected = null;
+        activeQuiz.answered = false;
+        if (activeQuiz.index >= activeQuiz.questions.length) {
+          state.quizHistory.push({
+            date: new Date().toLocaleDateString("fr-FR"),
+            matiere: activeQuiz.matiere,
+            score: activeQuiz.score,
+            total: activeQuiz.questions.length
+          });
+          markActivity(activeQuiz.score * 10);
+          saveState();
+        }
+        render();
+      };
+
+      window.retrySessionErrors = function () {
+        if (!activeQuiz) return;
+        const errs = activeQuiz.errors;
+        const pool = DATA.quiz.filter((q) => errs.includes(q.id));
+        activeQuiz = { questions: pool, index: 0, selected: null, answered: false, score: 0, errors: [], matiere: "errors" };
+        render();
+      };
+
+      window.exitQuiz = function () {
+        activeQuiz = null;
+        render();
+      };
+
+      window.setFcFilter = function (f) { fcFilter = f; fcIndex = 0; fcFlipped = false; render(); };
+      window.toggleFcOnlyReview = function () { fcOnlyReview = !fcOnlyReview; fcIndex = 0; fcFlipped = false; render(); };
+      window.flipCard = function () {
+        fcFlipped = !fcFlipped;
+        const el = document.querySelector(".card-flip");
+        if (el) el.classList.toggle("flipped", fcFlipped);
+      };
+      window.moveCard = function (delta) {
+        const list = getFilteredCards();
+        if (!list.length) return;
+        fcIndex = (fcIndex + delta + list.length) % list.length;
+        fcFlipped = false;
+        render();
+      };
+      window.gradeCard = function (id, mastered) {
+        if (mastered) {
+          if (!state.masteredCards.includes(id)) state.masteredCards.push(id);
+          state.reviewCards = state.reviewCards.filter((x) => x !== id);
+          markActivity(5);
+        } else {
+          if (!state.reviewCards.includes(id)) state.reviewCards.push(id);
+          state.masteredCards = state.masteredCards.filter((x) => x !== id);
+        }
+        saveState();
+        const list = getFilteredCards();
+        fcFlipped = false;
+        if (list.length) fcIndex = (fcIndex + 1) % list.length;
+        render();
+      };
+
+      window.openExam = function (id) {
+        const ex = DATA.examens.find((e) => e.id === id);
+        if (!ex) return;
+        activeExamId = id;
+        examOpenCorrige = {};
+        if (!examNotes[id]) {
+          examNotes[id] = state.examScores[id]?.notes?.slice() || ex.exercices.map(() => 0);
+        }
+        stopTimer();
+        timerSeconds = ex.dureeMin * 60;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        render();
+      };
+
+      window.closeExam = function () {
+        stopTimer();
+        activeExamId = null;
+        render();
+      };
+
+      window.toggleCorrige = function (idx) {
+        examOpenCorrige[idx] = !examOpenCorrige[idx];
+        render();
+      };
+
+      window.setExamNote = function (examId, idx, val) {
+        const ex = DATA.examens.find((e) => e.id === examId);
+        if (!ex) return;
+        if (!examNotes[examId]) examNotes[examId] = ex.exercices.map(() => 0);
+        examNotes[examId][idx] = Number(val);
+        const span = document.getElementById(`note-val-${idx}`);
+        if (span) span.textContent = `${val}/${ex.exercices[idx].points}`;
+        const total = Math.round(examNotes[examId].reduce((a, b) => a + Number(b || 0), 0) * 2) / 2;
+        const totEl = document.getElementById("exam-total");
+        if (totEl) totEl.textContent = String(total);
+      };
+
+      window.saveExamScore = function (examId) {
+        const ex = DATA.examens.find((e) => e.id === examId);
+        if (!ex) return;
+        const notes = examNotes[examId] || ex.exercices.map(() => 0);
+        const total = Math.round(notes.reduce((a, b) => a + Number(b || 0), 0) * 2) / 2;
+        state.examScores[examId] = {
+          total,
+          notes: notes.slice(),
+          date: new Date().toLocaleDateString("fr-FR")
+        };
+        markActivity(50);
+        saveState();
+        showToast(`Note ${total}/20 enregistrée ! +50 XP 🎉`);
+      };
+
+      function stopTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+      }
+
+      window.toggleTimer = function () {
+        if (timerRunning) {
+          stopTimer();
+          render();
+          return;
+        }
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds -= 1;
+            const el = document.getElementById("exam-timer");
+            if (el) el.textContent = fmtTimer(timerSeconds);
+          } else {
+            stopTimer();
+            showToast("⏱ Temps écoulé ! Place à la correction.");
+            render();
+          }
+        }, 1000);
+        render();
+      };
+
+      window.resetTimer = function (min) {
+        stopTimer();
+        timerSeconds = min * 60;
+        render();
+      };
+
+      render();
+      window.addEventListener("load", () => renderMath(document.getElementById("app")));
+    })();
+  </script>
+</body>
+</html>
