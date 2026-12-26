@@ -38,6 +38,30 @@
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: clip;
+    }
+
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    button, a {
+      touch-action: manipulation;
+    }
+
+    #reading-progress-wrap {
+      height: 3px;
+      width: 100%;
+      background: transparent;
+    }
+
+    #reading-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #4F46E5, #10B981);
+      transition: width 0.1s linear;
     }
 
     .safe-bottom {
@@ -115,12 +139,13 @@
           <span class="hidden sm:inline">Bilan Tina</span>
         </button>
         <button onclick="openInstallModal()" title="Installer sur iPhone"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition min-h-[38px]">
           <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">iPhone</span>
         </button>
       </div>
     </div>
+    <div id="reading-progress-wrap" class="hidden"><div id="reading-progress-bar"></div></div>
   </header>
 
   <!-- Main Content -->
@@ -222,6 +247,7 @@
       let coursFilter = "all";
       let coursSearch = "";
       let activeFicheId = null;
+      let miniQuizState = {}; // "ficheId_idx" -> selectedOptionIndex
 
       let quizFilter = "all";
       let quizCount = 10;
@@ -309,12 +335,26 @@
         mob.innerHTML = NAV_ITEMS.map((item) => {
           const active = view === item.id;
           return `<button onclick="setView('${item.id}')"
-            class="flex flex-col items-center justify-center py-2 gap-0.5 text-[10px] font-bold transition ${active ? "text-indigo-600" : "text-slate-500"}">
+            class="flex flex-col items-center justify-center min-h-[48px] py-2 gap-0.5 text-[10px] font-bold transition ${active ? "text-indigo-600" : "text-slate-500"}">
             <i data-lucide="${item.icon}" class="w-5 h-5"></i>
             <span>${item.label}</span>
           </button>`;
         }).join("");
       }
+
+      function updateReadingProgress() {
+        const wrap = document.getElementById("reading-progress-wrap");
+        const bar = document.getElementById("reading-progress-bar");
+        if (!wrap || !bar) return;
+        const active = view === "cours" && !!activeFicheId;
+        wrap.classList.toggle("hidden", !active);
+        if (!active) { bar.style.width = "0%"; return; }
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        bar.style.width = `${Math.min(100, Math.round((scrollTop / maxScroll) * 100))}%`;
+      }
+
+      window.addEventListener("scroll", updateReadingProgress, { passive: true });
 
       function render() {
         renderNav();
@@ -326,6 +366,7 @@
         else if (view === "examens") root.innerHTML = renderExamens();
         if (window.lucide) lucide.createIcons();
         renderMath(root);
+        updateReadingProgress();
       }
 
       // ================= VUE ACCUEIL =================
@@ -370,7 +411,7 @@
                   </div>
                   <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bonjour Léa ! Prête à cartonner ?</h1>
                   <p class="text-indigo-100 text-sm sm:text-base">
-                    24 fiches de cours, 60 flashcards, 60 quiz corrigés et 6 contrôles blancs notés sur 20.
+                    ${DATA.fiches.length} fiches de cours, ${DATA.flashcards.length} flashcards, ${DATA.quiz.length} quiz corrigés et ${DATA.examens.length} contrôles blancs notés sur 20.
                   </p>
                 </div>
                 <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
@@ -427,7 +468,7 @@
             <section class="space-y-3">
               <div class="flex items-center justify-between">
                 <h2 class="text-lg font-extrabold text-slate-900">Tes 6 matières de 4ème</h2>
-                <button onclick="setView('cours')" class="text-xs font-bold text-indigo-600 hover:underline">Voir les 24 fiches →</button>
+                <button onclick="setView('cours')" class="text-xs font-bold text-indigo-600 hover:underline">Voir les ${DATA.fiches.length} fiches →</button>
               </div>
               <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">${matiereCards}</div>
             </section>
@@ -534,10 +575,214 @@
         `;
       }
 
+      // ================= SCHÉMAS SVG PÉDAGOGIQUES =================
+      function renderDiagram(type) {
+        if (type === "volcans") {
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">🌋 Schéma comparatif : Effusif vs Explosif</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">À connaître</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="rounded-xl bg-orange-50/60 border border-orange-200 p-3">
+                  <div class="text-xs font-extrabold text-orange-900 mb-2 text-center">Volcanisme EFFUSIF (magma fluide)</div>
+                  <svg viewBox="0 0 320 190" class="w-full h-auto" role="img" aria-label="Schéma volcan effusif">
+                    <rect width="320" height="190" rx="10" fill="#FFF7ED"/>
+                    <rect x="0" y="140" width="320" height="50" fill="#A8A29E"/>
+                    <path d="M20 140 Q115 80 148 76 L172 76 Q205 80 300 140 Z" fill="#57534E"/>
+                    <path d="M128 168 Q128 148 160 148 Q192 148 192 168 Q192 184 160 184 Q128 184 128 168 Z" fill="#DC2626"/>
+                    <rect x="153" y="76" width="14" height="75" fill="#EF4444"/>
+                    <path d="M148 76 Q142 52 132 45 M160 76 Q160 44 160 36 M172 76 Q178 52 188 45" stroke="#F97316" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <path d="M168 78 Q210 92 252 122 Q274 136 298 138" stroke="#EA580C" stroke-width="7" fill="none" stroke-linecap="round"/>
+                    <path d="M152 78 Q112 94 74 124 Q52 137 26 139" stroke="#F97316" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <text x="160" y="170" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">Chambre</text>
+                    <text x="160" y="180" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">magmatique</text>
+                    <text x="235" y="102" font-size="10" font-weight="700" fill="#9A3412">Coulée fluide</text>
+                    <text x="64" y="96" font-size="10" font-weight="700" fill="#44403C">Cône large</text>
+                    <text x="160" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#C2410C">Fontaines &amp; gaz libres</text>
+                    <text x="147" y="122" text-anchor="end" font-size="9.5" font-weight="700" fill="#FEE2E2">Cheminée</text>
+                  </svg>
+                  <p class="text-[11px] text-orange-950 mt-2 text-center">Ex. <strong>Piton de la Fournaise</strong> (La Réunion)</p>
+                </div>
+                <div class="rounded-xl bg-slate-100 border border-slate-300 p-3">
+                  <div class="text-xs font-extrabold text-slate-900 mb-2 text-center">Volcanisme EXPLOSIF (magma visqueux)</div>
+                  <svg viewBox="0 0 320 190" class="w-full h-auto" role="img" aria-label="Schéma volcan explosif">
+                    <rect width="320" height="190" rx="10" fill="#F1F5F9"/>
+                    <rect x="0" y="140" width="320" height="50" fill="#94A3B8"/>
+                    <path d="M58 140 L144 64 L176 64 L262 140 Z" fill="#475569"/>
+                    <ellipse cx="160" cy="64" rx="18" ry="11" fill="#7F1D1D"/>
+                    <path d="M128 168 Q128 148 160 148 Q192 148 192 168 Q192 184 160 184 Q128 184 128 168 Z" fill="#991B1B"/>
+                    <rect x="154" y="68" width="12" height="82" fill="#B91C1C"/>
+                    <circle cx="160" cy="34" r="22" fill="#64748B" fill-opacity="0.85"/>
+                    <circle cx="136" cy="24" r="18" fill="#475569" fill-opacity="0.8"/>
+                    <circle cx="186" cy="24" r="19" fill="#475569" fill-opacity="0.8"/>
+                    <circle cx="162" cy="14" r="16" fill="#334155" fill-opacity="0.75"/>
+                    <path d="M174 72 Q212 96 248 128 Q265 138 292 138" stroke="#64748B" stroke-width="11" fill="none" stroke-linecap="round" stroke-opacity="0.85"/>
+                    <path d="M176 74 Q212 96 246 126" stroke="#EA580C" stroke-width="3" fill="none" stroke-dasharray="5 4"/>
+                    <text x="160" y="170" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">Chambre</text>
+                    <text x="160" y="180" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FFFFFF">magmatique</text>
+                    <text x="206" y="25" font-size="10" font-weight="700" fill="#1E293B">Panache</text>
+                    <text x="206" y="36" font-size="9" font-weight="600" fill="#334155">de cendres</text>
+                    <text x="108" y="66" text-anchor="end" font-size="9.5" font-weight="700" fill="#7F1D1D">Dôme visqueux</text>
+                    <text x="234" y="96" font-size="10" font-weight="700" fill="#9A3412">Nuée ardente</text>
+                    <text x="234" y="107" font-size="8.5" font-weight="600" fill="#7C2D12">(>400 °C)</text>
+                    <text x="64" y="128" font-size="9.5" font-weight="700" fill="#334155">Pentes raides</text>
+                  </svg>
+                  <p class="text-[11px] text-slate-700 mt-2 text-center">Ex. <strong>Montagne Pelée</strong> (Martinique, 1902)</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        if (type === "seisme") {
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-2">
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">📉 Schéma : Foyer, épicentre et ondes sismiques</h3>
+              <svg viewBox="0 0 360 175" class="w-full h-auto max-w-md mx-auto" role="img" aria-label="Schéma séisme foyer et épicentre">
+                <rect width="360" height="175" rx="12" fill="#F8FAFC"/>
+                <rect x="0" y="52" width="360" height="123" fill="#CBD5E1"/>
+                <line x1="0" y1="52" x2="360" y2="52" stroke="#16A34A" stroke-width="5"/>
+                <line x1="120" y1="168" x2="215" y2="52" stroke="#0F172A" stroke-width="3" stroke-dasharray="6 4"/>
+                <circle cx="160" cy="118" r="18" fill="none" stroke="#EF4444" stroke-width="2" stroke-opacity="0.9"/>
+                <circle cx="160" cy="118" r="36" fill="none" stroke="#EF4444" stroke-width="2" stroke-opacity="0.6"/>
+                <circle cx="160" cy="118" r="56" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-opacity="0.4"/>
+                <circle cx="160" cy="118" r="7" fill="#DC2626"/>
+                <line x1="160" y1="111" x2="160" y2="52" stroke="#DC2626" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="160" cy="52" r="7" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                <text x="160" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#92400E">Épicentre (surface)</text>
+                <text x="160" y="45" text-anchor="middle" font-size="9" font-weight="600" fill="#78350F">Secousses maximales</text>
+                <text x="174" y="122" font-size="11" font-weight="800" fill="#991B1B">Foyer (profondeur)</text>
+                <text x="234" y="96" font-size="10" font-weight="700" fill="#B91C1C">Ondes sismiques</text>
+                <text x="220" y="69" font-size="10" font-weight="700" fill="#0F172A">Faille</text>
+                <text x="38" y="156" font-size="9.5" font-weight="700" fill="#334155">Roches rigides</text>
+              </svg>
+            </div>
+          `;
+        }
+        if (type === "plaques") {
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-2">
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">🧩 Schéma : Les 3 mouvements de plaques</h3>
+              <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
+                <div class="rounded-xl bg-cyan-50 border border-cyan-200 p-3">
+                  <div class="text-lg mb-1">⬅️🌋➡️</div>
+                  <div class="text-cyan-900">Divergence</div>
+                  <div class="text-[10px] font-normal text-cyan-800 mt-0.5">Dorsale océanique<br/>Volcans effusifs</div>
+                </div>
+                <div class="rounded-xl bg-rose-50 border border-rose-200 p-3">
+                  <div class="text-lg mb-1">↘️🏔️⬅️</div>
+                  <div class="text-rose-900">Subduction</div>
+                  <div class="text-[10px] font-normal text-rose-800 mt-0.5">Fosse + séismes<br/>Volcans explosifs</div>
+                </div>
+                <div class="rounded-xl bg-amber-50 border border-amber-200 p-3">
+                  <div class="text-lg mb-1">➡️⛰️⬅️</div>
+                  <div class="text-amber-900">Collision</div>
+                  <div class="text-[10px] font-normal text-amber-800 mt-0.5">2 continents<br/>Montagnes (Alpes)</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        if (type === "nerveux") {
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-2">
+              <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">🧠 Chaîne de commande du mouvement</h3>
+              <div class="flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold pt-1">
+                <span class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-800">Stimulus</span>
+                <span class="text-slate-400">→</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200">Récepteur (œil…)</span>
+                <span class="text-slate-400">→</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-800 border border-sky-200">Nerf sensitif</span>
+                <span class="text-slate-400">→</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-purple-600 text-white">Cerveau / Moelle</span>
+                <span class="text-slate-400">→</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">Nerf moteur</span>
+                <span class="text-slate-400">→</span>
+                <span class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white">Muscle (action)</span>
+              </div>
+            </div>
+          `;
+        }
+        return "";
+      }
+
       function renderFicheReader(f) {
         const m = getMatiere(f.matiere);
         const c = colorsOf(f.matiere);
         const done = state.masteredFiches.includes(f.id);
+
+        const sameMat = DATA.fiches.filter((x) => x.matiere === f.matiere);
+        const posIdx = sameMat.findIndex((x) => x.id === f.id);
+        const prevFiche = posIdx > 0 ? sameMat[posIdx - 1] : null;
+        const nextFiche = posIdx < sameMat.length - 1 ? sameMat[posIdx + 1] : null;
+
+        const objectivesHtml = f.objectifs?.length ? `
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 sm:p-5 space-y-2">
+            <div class="flex items-center gap-2 font-extrabold text-indigo-900 text-xs uppercase tracking-wider">
+              <i data-lucide="target" class="w-4 h-4"></i> Objectifs du chapitre
+            </div>
+            <ul class="space-y-1.5 text-sm text-indigo-950">
+              ${f.objectifs.map((o) => `<li class="flex gap-2"><span class="text-indigo-500 font-bold">✓</span><span>${formatRich(o)}</span></li>`).join("")}
+            </ul>
+          </div>
+        ` : "";
+
+        const glossaireHtml = f.glossaire?.length ? `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2 font-extrabold text-slate-900 text-sm">
+              <i data-lucide="book-marked" class="w-4 h-4 text-violet-600"></i> Définitions clés du chapitre
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${f.glossaire.map((g) => `
+                <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                  <div class="text-xs font-extrabold text-indigo-700">${formatRich(g.terme)}</div>
+                  <div class="text-xs text-slate-700 mt-1 leading-relaxed">${formatRich(g.def)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : "";
+
+        const methodeHtml = f.methode ? `
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 sm:p-5 space-y-1.5">
+            <div class="flex items-center gap-2 font-extrabold text-sky-900 text-sm">
+              <i data-lucide="lightbulb" class="w-4 h-4"></i> Méthode pour réussir le contrôle
+            </div>
+            <div class="text-sm text-sky-950 leading-relaxed">${formatRich(f.methode)}</div>
+          </div>
+        ` : "";
+
+        const miniQuizHtml = f.miniQuiz?.length ? `
+          <div class="bg-violet-50/70 border border-violet-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center gap-2 font-extrabold text-violet-900 text-sm">
+              <i data-lucide="zap" class="w-4 h-4"></i> Teste-toi en 30 secondes
+            </div>
+            ${f.miniQuiz.map((mq, qi) => {
+              const key = `${f.id}_${qi}`;
+              const picked = miniQuizState[key];
+              const answered = picked !== undefined;
+              return `
+                <div class="bg-white rounded-xl border border-violet-100 p-4 space-y-2.5">
+                  <div class="text-sm font-bold text-slate-900">${qi + 1}. ${formatRich(mq.q)}</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${mq.choix.map((opt, oi) => {
+                      let cls = "bg-slate-50 border-slate-200 text-slate-800 hover:border-violet-300";
+                      if (answered) {
+                        if (oi === mq.rep) cls = "bg-emerald-50 border-emerald-500 text-emerald-900";
+                        else if (oi === picked) cls = "bg-rose-50 border-rose-500 text-rose-900";
+                        else cls = "bg-slate-50 border-slate-200 text-slate-400";
+                      }
+                      return `<button onclick="answerMiniQuiz('${f.id}', ${qi}, ${oi})" ${answered ? "disabled" : ""}
+                        class="text-left min-h-[44px] px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${cls}">${formatRich(opt)}</button>`;
+                    }).join("")}
+                  </div>
+                  ${answered ? `<div class="text-xs rounded-lg p-2.5 ${picked === mq.rep ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-900"}"><strong>${picked === mq.rep ? "Bravo ! ✓" : "À retenir :"}</strong> ${formatRich(mq.exp)}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : "";
 
         const secs = f.sections.map((s) => `
           <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2.5">
@@ -548,21 +793,25 @@
 
         return `
           <div class="space-y-4 max-w-3xl mx-auto">
-            <button onclick="closeFiche()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600">
+            <button onclick="closeFiche()" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600 min-h-[40px]">
               <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour aux fiches
             </button>
 
             <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 space-y-3">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${c.bg} ${c.text}">${m.emoji} ${esc(m.nom)}</span>
-                <span class="text-xs font-semibold text-slate-500"><i data-lucide="clock" class="w-3.5 h-3.5 inline -mt-0.5"></i> ${esc(f.duree)}</span>
+                <span class="text-xs font-semibold text-slate-500">Chapitre ${posIdx + 1}/${sameMat.length} • <i data-lucide="clock" class="w-3.5 h-3.5 inline -mt-0.5"></i> ${esc(f.duree)}</span>
                 ${done ? '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">Maîtrisé ✓</span>' : ""}
               </div>
               <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">${esc(f.titre)}</h1>
               <p class="text-sm text-slate-600">${esc(f.resume)}</p>
             </div>
 
+            ${objectivesHtml}
+            ${f.diagram ? renderDiagram(f.diagram) : ""}
             <div class="space-y-3">${secs}</div>
+            ${glossaireHtml}
+            ${methodeHtml}
 
             <!-- À retenir -->
             <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 space-y-2">
@@ -584,17 +833,31 @@
               </ul>
             </div>
 
+            ${miniQuizHtml}
+
             <!-- Actions -->
             <div class="flex flex-col sm:flex-row gap-3 pt-2">
               <button onclick="toggleFicheMastered('${f.id}')"
-                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm transition ${done ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"}">
+                class="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm transition ${done ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"}">
                 <i data-lucide="${done ? "check-circle" : "check"}" class="w-4 h-4"></i>
                 ${done ? "Fiche maîtrisée ✓ (annuler)" : "Marquer comme maîtrisée (+20 XP)"}
               </button>
               <button onclick="launchQuizFor('${f.matiere}')"
-                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+                class="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
                 <i data-lucide="zap" class="w-4 h-4"></i> Lancer le quiz ${esc(m.nom)}
               </button>
+            </div>
+
+            <!-- Navigation chapitre précédent / suivant -->
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              ${prevFiche ? `<button onclick="openFiche('${prevFiche.id}')" class="bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-3 text-left transition min-h-[56px]">
+                <div class="text-[10px] font-bold uppercase text-slate-400">← Précédent</div>
+                <div class="text-xs font-bold text-slate-800 line-clamp-1 mt-0.5">${esc(prevFiche.titre)}</div>
+              </button>` : `<div></div>`}
+              ${nextFiche ? `<button onclick="openFiche('${nextFiche.id}')" class="bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-3 text-right transition min-h-[56px]">
+                <div class="text-[10px] font-bold uppercase text-indigo-500">Suivant →</div>
+                <div class="text-xs font-bold text-slate-800 line-clamp-1 mt-0.5">${esc(nextFiche.titre)}</div>
+              </button>` : `<div></div>`}
             </div>
           </div>
         `;
@@ -779,21 +1042,21 @@
             ` : `
               <div class="text-center text-xs font-bold text-slate-400">Carte ${fcIndex + 1} / ${list.length} • Touche la carte pour la retourner</div>
               <div class="card-flip ${fcFlipped ? "flipped" : ""} cursor-pointer" onclick="flipCard()">
-                <div class="card-flip-inner min-h-[260px]">
-                  <div class="card-face absolute inset-0 bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+                <div class="card-flip-inner min-h-[285px]">
+                  <div class="card-face absolute inset-0 bg-white rounded-3xl border-2 border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
                     <div class="flex items-center justify-between">
                       <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${colorsOf(card.matiere).bg} ${colorsOf(card.matiere).text}">${getMatiere(card.matiere).emoji} ${esc(card.theme)}</span>
                       <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Question</span>
                     </div>
-                    <div class="text-lg sm:text-xl font-extrabold text-slate-900 text-center leading-snug my-4">${formatRich(card.question)}</div>
+                    <div class="text-base sm:text-xl font-extrabold text-slate-900 text-center leading-snug my-4">${formatRich(card.question)}</div>
                     <div class="text-center text-xs font-semibold text-indigo-600">Appuie pour voir la réponse ↻</div>
                   </div>
-                  <div class="card-face card-back absolute inset-0 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-3xl shadow-md p-6 flex flex-col justify-between">
+                  <div class="card-face card-back absolute inset-0 bg-gradient-to-br from-indigo-600 to-violet-700 text-white rounded-3xl shadow-md p-5 sm:p-6 flex flex-col justify-between overflow-y-auto">
                     <div class="flex items-center justify-between">
                       <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">${esc(card.theme)}</span>
                       <span class="text-[11px] font-bold text-indigo-100 uppercase tracking-wider">Réponse</span>
                     </div>
-                    <div class="text-base sm:text-lg font-semibold text-center leading-relaxed my-4 [&_strong]:text-white">${formatRich(card.reponse)}</div>
+                    <div class="text-sm sm:text-lg font-semibold text-center leading-relaxed my-4 [&_strong]:text-white">${formatRich(card.reponse)}</div>
                     <div class="text-center text-xs text-indigo-100">Évalue ta réponse ci-dessous ↓</div>
                   </div>
                 </div>
@@ -1087,6 +1350,20 @@
         view = "cours";
         window.scrollTo({ top: 0, behavior: "smooth" });
         render();
+      };
+
+      window.answerMiniQuiz = function (ficheId, qi, oi) {
+        const key = `${ficheId}_${qi}`;
+        if (miniQuizState[key] !== undefined) return;
+        miniQuizState[key] = oi;
+        const f = DATA.fiches.find((x) => x.id === ficheId);
+        if (f && f.miniQuiz && f.miniQuiz[qi] && f.miniQuiz[qi].rep === oi) {
+          markActivity(5);
+          showToast("Bien vu ! +5 XP ✓");
+        }
+        const y = window.scrollY;
+        render();
+        window.scrollTo({ top: y });
       };
 
       window.closeFiche = function () {
